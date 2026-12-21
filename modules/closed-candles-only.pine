@@ -1,0 +1,33 @@
+//@version=6
+indicator(title = 'Closed Candles Only', shorttitle = 'Closed Candles', overlay = true)
+
+const string CANDLE_STYLE_GROUP = 'Closed Candle Style'
+
+color bullishBodyColor = input.color(#26A69A, 'Bullish Body', group = CANDLE_STYLE_GROUP, inline = 'body')
+color bearishBodyColor = input.color(#EF5350, 'Bearish Body', group = CANDLE_STYLE_GROUP, inline = 'body')
+color bullishWickColor = input.color(#26A69A, 'Bullish Wick', group = CANDLE_STYLE_GROUP, inline = 'wick')
+color bearishWickColor = input.color(#EF5350, 'Bearish Wick', group = CANDLE_STYLE_GROUP, inline = 'wick')
+color bullishBorderColor = input.color(#26A69A, 'Bullish Border', group = CANDLE_STYLE_GROUP, inline = 'border')
+color bearishBorderColor = input.color(#EF5350, 'Bearish Border', group = CANDLE_STYLE_GROUP, inline = 'border')
+
+bool isClosedCandle = barstate.isconfirmed
+bool isBullishCandle = close >= open
+color candleBodyColor = isBullishCandle ? bullishBodyColor : bearishBodyColor
+color candleWickColor = isBullishCandle ? bullishWickColor : bearishWickColor
+color candleBorderColor = isBullishCandle ? bullishBorderColor : bearishBorderColor
+
+// This suppresses native candle bodies where the chart style permits it. TradingView
+// does not let Pine scripts disable native wicks/borders, so hide those once under
+// Chart Settings > Symbol. The native price-scale countdown can remain enabled.
+barcolor(color.new(color.black, 100), title = 'Hide Native Candle Bodies')
+
+plotcandle(
+     isClosedCandle ? open : na,
+     isClosedCandle ? high : na,
+     isClosedCandle ? low : na,
+     isClosedCandle ? close : na,
+     title = 'Closed Candles',
+     color = candleBodyColor,
+     wickcolor = candleWickColor,
+     bordercolor = candleBorderColor
+)

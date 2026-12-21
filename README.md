@@ -2,164 +2,168 @@
 
 ![Indicator Preview](EURUSD-preview.png)
 
-## Sources
-
-* **Steve Mauro - Beat the Market Maker (BTMM):** [https://beatthemarketmaker.com/](https://beatthemarketmaker.com/)
-
----
-
 ## Overview
 
-**Vector Candles × Market Maker Cycle** is a personal all-in-one overlay indicator that fuses **PVSRA-style vector candle logic** with the structural price levels, session boxes, and range tools central to **Steve Mauro's Beat the Market Maker (BTMM)** methodology.
+A personal collection of TradingView and MetaTrader 4 indicators inspired by Steve Mauro's Beat the Market Maker (BTMM) methodology, with optional PVSRA vector candle coloring.
 
-Rather than loading multiple separate indicators, this consolidates everything onto a single clean overlay: PVSRA candle coloring, EMA structure, market session High/Low boxes, key daily/weekly levels, ADR/AWR/AMR ranges, pivot points, M Levels, and psychological levels, all configurable from one settings panel.
+The suite provides EMA structure, market session ranges, stop hunt zones, daily and weekly price levels, ADR/AWR/AMR projections, pivots, M Levels, psychological levels, and time separators. It is available as an all-in-one Pine Script v6 overlay and as independent indicators for a configurable chart layout.
 
----
+## Indicators
 
-## Why This Build
+### TradingView (Pine Script v6)
 
-This is a **personal build**, stripped to exactly what is needed for daily BTMM-style trading and nothing more.
+| Script | Purpose |
+| --- | --- |
+| [pvrsa-x-btmm-suit.pine](pvrsa-x-btmm-suit.pine) | All-in-one overlay with EMAs, optional vector candles, sessions, time separators and price levels |
+| [btmm-emas.pine](modules/btmm-emas.pine) | Five configurable EMAs |
+| [btmm-day-week-lines.pine](modules/btmm-day-week-lines.pine) | Daily and weekly separators and optional day labels |
+| [btmm-horizontal-lines.pine](modules/btmm-horizontal-lines.pine) | Daily open, previous period levels, ADR/AWR/AMR, pivots, M Levels and psychological levels |
+| [btmm-session-boxes.pine](modules/btmm-session-boxes.pine) | Market session boxes, range metrics and Asia levels |
+| [btmm-session-boxes-stop-hunt.pine](modules/btmm-session-boxes-stop-hunt.pine) | Session boxes with additional stop hunt zones |
+| [pvrsa-vector-candles.pine](modules/pvrsa-vector-candles.pine) | Optional volume-based candle coloring |
+| [btmm-tdi.pine](modules/btmm-tdi.pine) | Optional Traders Dynamic Index oscillator |
+| [closed-candles-only.pine](modules/closed-candles-only.pine) | Optional overlay displaying confirmed candles only |
 
-* **PVSRA candle coloring** as the primary volume confirmation engine
-* **BTMM session boxes** (Asia, EU Brinks, London, US Brinks, New York) with live High/Low tracking and range metrics
-* **ADR, AWR, AMR** range levels calculated directly in the script, with 50% midpoints and optional metric labels
-* **EMA structure** (5/13/50/200/800) for trend context
-* **Pivot Points and M Levels** for intraday decision zones
-* **Psychological levels** based on weekly Sydney/Tokyo session logic
+### MetaTrader 4 (MQL4)
 
-Everything is wired to display only on relevant timeframes. Session boxes and range levels auto-hide on higher timeframes where they add no value.
+The MT4 port uses five independent indicators with editable `.mq4` sources and compiled `.ex4` files.
 
----
+| Indicator | Purpose |
+| --- | --- |
+| [btmm-chart-candles.mq4](modules/btmm-chart-candles.mq4) | Native candle bodies with custom wick colors and chart styling |
+| [btmm-emas.mq4](modules/btmm-emas.mq4) | EMA calculations and background rendering |
+| [btmm-day-week-lines.mq4](modules/btmm-day-week-lines.mq4) | Broker-aware day and week separators |
+| [btmm-horizontal-lines.mq4](modules/btmm-horizontal-lines.mq4) | Price levels and range projections |
+| [btmm-session-boxes-stop-hunt.mq4](modules/btmm-session-boxes-stop-hunt.mq4) | Session boxes, range labels, Asia levels and stop hunt zones |
+
+[btmm-common.mqh](modules/btmm-common.mqh) provides shared timezone conversions, period aggregation, range calculations, and drawing helpers. [BTMM TradingView.tpl](modules/BTMM%20TradingView.tpl) loads the five MT4 indicators together.
+
+The MT4 port mirrors the modular TradingView layout and calculation rules where supported. PVSRA volume classification, TDI and the closed-candle display remain separate TradingView features.
 
 ## Core Features
 
-### PVSRA Vector Candle Coloring
+### Market Sessions
 
-* **Vector candles:** volume >= 200% of 10-bar average, or candle where `spread × volume` is the highest of the last 10 bars.
-  * Bull bars: **Green** | Bear bars: **Red**
-* **Semi-vector candles:** volume >= 150% of 10-bar average.
-  * Bull bars: **Blue** | Bear bars: **Violet**
-* **Non-vector candles:** no volume anomaly detected.
-  * Bull bars: **Light Gray** | Bear bars: **Dark Gray**
+Session boxes use configured clock times rather than adding the chart timeframe to the session end. High and low values are calculated from the available chart candles, so ranges may differ on coarser timeframes.
 
-### EMA Lines
+| Session | Local time | Timezone | Default |
+| --- | --- | --- | --- |
+| Asia | 17:00-01:00 (overnight) | New York | On |
+| EU Brinks | 08:00-09:00 | London | On |
+| London | 08:00-17:00 | London | Off |
+| US Brinks | 09:00-10:00 | New York | On |
+| New York | 09:30-13:00 | New York | Off |
 
-* 5, 13, 50, 200, 800 period EMAs
-* Individual toggle and color per EMA
-* Right-edge rolling labels for each active line
+- Asia high/low levels and the orange midpoint are dotted by default. In MT4 they extend to the next day's configured Asia opening, rather than the broker's midnight boundary.
+- The candle opening at the Asia box's end is included in the range calculation, without extending the timestamp of the box.
+- Brinks boxes are hidden when the chart candle is longer than the one-hour session, avoiding oversized boxes on 4h charts.
+- Session metrics support pips/ticks, currency and percent, and default to being hidden above 15m.
+- Local session clocks account for New York and London daylight-saving changes. Weekend visibility is configurable.
 
-### Market Session Boxes (BTMM)
+### Stop Hunt Zones
 
-Live High/Low boxes that expand each bar with optional session name labels and a session metric label at close:
+The combined session/stop hunt module draws configurable upper and lower zones beyond the completed Asia range, from the Asia close to the New York opening (with a day-end fallback).
 
-* **Asia:** 17:00 to 00:00 New York time
-* **EU Brinks:** 08:00 to 09:00 London time
-* **London:** 08:00 to 17:00 London time
-* **US Brinks:** 09:00 to 10:00 New York time
-* **New York:** 09:30 to 13:00 New York time
+- Auto mode uses 25-50 pips for forex and 10-20% of ADR for other instruments.
+- Pips, points, ticks and ADR percentage can also be selected explicitly.
+- Optional extended zones, labels and historical sessions; only the most recent set is shown by default.
 
-Additional session options:
-* Optional **High/Low lines** and **mid-line** on the Asia session, each with independent color and style. Mid-line defaults to orange, high/low to gray. Lines extend to the end of the current day, matching the Daily Open and ADR lines.
-* Session **range metrics** label showing range in pips/ticks, currency value, or percent.
-* IANA-timezone based (`America/New_York`, `Europe/London`), so DST switches automatically year-round.
-* Weekend session toggle for crypto and 24hr instruments.
+### Price Levels and Range Projections
 
-### Key Price Levels
+- Daily Open (DO), Previous Day High/Low (PDH/PDL), Previous Week High/Low (PWH/PWL), and optional historical daily opens.
+- ADR (14 completed days), AWR (4 completed weeks) and AMR (6 completed months), with configurable lengths, optional 50% levels, range metrics and 3× range labels.
+- ADR uses the simple average of completed daily True Range, matching the MT4-compatible calculation. By default the projections move inward with today's extremes, freeze on the first range hit, and turn red. Optional Daily Open mode anchors both projections to the open.
+- AWR and AMR use average completed high-low ranges and support period-open or running-extreme anchors.
+- Classic daily pivots (P, R1-R3, S1-S3) and BTMM M Levels (M0-M5).
+- Weekly psychological high/low derived from the Sunday-to-Monday Asia session, with optional historical levels.
+- Independent colors, labels, line styles and extension settings. ADR and psychological levels are enabled by default; AWR, AMR, pivots and M Levels are optional.
 
-* **Daily Open (DO):** line + label, extend option, historical stepline plot
-* **Previous Day High / Low (PDH / PDL):** intraday only, extend option
-* **Previous Week High / Low (PWH / PWL):** up to daily timeframe, extend option
-* All levels support Dotted / Dashed / Solid line styles and independent colors
+### Chart Styling
 
-### Average Daily / Weekly / Monthly Ranges
+The modular TradingView EMAs and MT4 port share the following default palette:
 
-Three range families (ADR with 14-day default, AWR with 4-week default, AMR with 6-month default), each with:
+| EMA | Color | Width |
+| --- | --- | --- |
+| 5 | `#000000` | 1 |
+| 13 | `#F77C80` | 1 |
+| 50 | `#B0C4DE` | 2 |
+| 200 | `#EAD2FF` | 2 |
+| 800 | `#9C9C9C` | 1 |
 
-* High and Low lines calculated directly from completed period ranges
-* Optional **50% midpoint** lines
-* Range measured from either the period's Open (static) or running High/Low (dynamic)
-* **Metric label** showing the range value and a **3× multiplier** alongside it
-* Range displayed as pips/ticks, currency value, or percent
-* Extend lines option and configurable lookback length
+MT4 candle defaults:
 
-### Time Separators
+| | Bullish | Bearish |
+| --- | --- | --- |
+| Body | `#FFFFFF` | `#4A4A4A` |
+| Border | `#9C9C9C` | `#4A4A4A` |
+| Wick | `#000000` | `#F77C80` |
 
-* Day and week vertical separator lines
-* Day name labels (Mon/Tue/Wed/Thu/Fri) centred on each day, using the NYSE session midpoint for stocks and the midpoint of the 24h daily candle for forex, crypto, and other instruments
-* Configurable lookback window, line width, color, and style
-* Auto-hides above configurable timeframe thresholds for both lines and labels independently
+Native MT4 bodies retain their zoom-dependent widths. Custom wick overlays default to coloring by the previous close; native bodies retain MT4's open/close direction. EMAs, level lines, session boxes and separators are drawn behind the candles by default. Compact one-pixel dashed levels use equal six-pixel strokes with four-pixel gaps. Right-side level labels default to a 7-point font.
 
-### Pivot Points and M Levels (Intraday Only)
+### Optional PVSRA and TDI
 
-* **Pivot Point (P):** classic daily pivot
-* **Resistance and Support:** R1/R2/R3 and S1/S2/S3, each level set toggled independently
-* **M Levels (M0 through M5):** midpoints between pivot zones, Steve Mauro's BTMM intraday decision areas
-* Independent colors for resistance vs support lines
-* Extend option and optional labels per level
+PVSRA compares each candle against the previous ten completed candles:
 
-### Psychological Levels (Intraday Only)
+- High-volume vectors: volume at least 200% of average, or spread × volume at least the previous ten-bar maximum. Green bullish candles and red bearish candles.
+- Medium-volume vectors: volume at least 150% of average. Blue bullish candles and violet bearish candles.
+- Regular candles: `#999999` bullish and `#4D4D4D` bearish. The standalone candle module uses matching body/border colors and black or pink-red wicks.
 
-* Weekly High/Low psychological levels via in-script Sydney/Tokyo session logic
-* Supported timeframes: 1m, 3m, 5m, 15m, 30m, 1h
-* Optional historical stepline plot
-* Independent colors for High and Low
+Vector coloring is enabled in the standalone module and disabled by default in the all-in-one script.
 
----
+The optional TDI uses RSI(13), SMA(2) price line, SMA(7) signal line, SMA(34) market base and volatility bands with a 1.6185 deviation multiplier. Extreme-zone flags are oscillator-location indications.
 
-## Customization Options
+## Broker and Timeframe Handling
 
-**Chart Scaling**
-* Scale help tooltip toggle
+The MT4 clock is detected automatically for OANDA and IG. Explicit OANDA, London and fixed UTC-offset modes are available through `ServerClock` and `FixedServerUtcMinutes`.
 
-**Candle Colors**
-* Vector Red, Green, Blue, Violet colors
-* Non-vector Up/Down colors
+- **OANDA and OANDA Copy:** forex trading days follow the 17:00 New York rollover.
+- **IG:** day and week dividers align with the default Asia opening at 17:00 New York time (normally 22:00 London time; 21:00 during US/UK DST mismatches).
+- **IG price levels:** forex periods use the New York rollover. Non-forex markets with short Sunday daily candles combine the Sunday reopening with Monday so PDH/PDL, daily open and ADR do not treat that stub as a full previous day. Bitcoin and Ethereum retain their weekend daily candles. Current-day horizontal levels share the Asia-based visual divider window while price calculations retain their broker-specific boundaries.
 
-**EMA Lines**
-* Per-EMA show toggle and color for 5, 13, 50, 200, 800
+| Feature | Timeframe |
+| --- | --- |
+| EMAs | All timeframes |
+| Market session boxes | 1m-4h |
+| Day/week dividers | Up to 4h by default |
+| Session metric labels | Up to 15m by default |
+| Daily open, PDH/PDL, PWH/PWL, ADR, AWR, pivots and M Levels | Intraday |
+| AMR | Intraday, 3m and above |
+| Psychological levels | 1m, 3m, 5m, 15m, 30m, 1h |
 
-**Daily Open**
-* Show line/label, historical opens, color, Dotted/Dashed/Solid line style, extend option
+The standard MT4 profile displays only EMAs and normal candle styling on daily and weekly charts. The all-in-one TradingView overlay also hides the intraday price levels and sessions on daily and weekly charts. Optional standalone TradingView overlays have their own display settings.
 
-**PDH/PDL + PWH/PWL**
-* Show lines/labels, independent colors, Dotted/Dashed/Solid styles, extend options
+## Installation
 
-**Time Separators**
-* Day/week lines, day labels, colors, styles, widths, lookback (weeks), TF hide thresholds
+### TradingView
 
-**ADR / AWR / AMR**
-* Show, 50% levels, metric type, lookback length, color, style, and extend (per range family)
+1. Open the desired `.pine` script in TradingView's Pine Editor.
+2. Save it and add it to the chart.
+3. Use either the all-in-one suite or the independent modules. Select one of the two session box modules to avoid duplicate drawings.
 
-**Market Sessions**
-* Master toggle, session labels, weekend toggle, metric type (Range/Currency/Percent), TF metric hide threshold
+Each module exposes its own settings panel. To match the standard MT4 layout, use EMAs, Day Week Lines, Horizontal Lines and Session Boxes + Stop Hunt, together with the chart's native candle styling.
 
-**Session Configuration (per session)**
-* Show/hide, custom name, box color, text color, session time
-* Asia session adds: High/Low lines (color + style) and mid-line (color + style)
+### MetaTrader 4
 
-**Pivot Points**
-* Show pivot/labels, line color, label color, R1/R2/R3 and S1/S2/S3 toggles, line style, extend
+1. In MT4, select **File > Open Data Folder**.
+2. Install the five compiled `.ex4` indicators in `MQL4/Indicators`.
+3. To edit or rebuild them, also install the corresponding `.mq4` sources and `btmm-common.mqh` in that directory, then compile the desired indicator in MetaEditor.
+4. Install `BTMM TradingView.tpl` in the data folder's `templates` directory.
+5. Refresh the Navigator or restart MT4, then apply the template to a chart. Configure each indicator under its Inputs tab.
 
-**M Levels**
-* Show M0 through M5 (and labels), line color, label color, style, extend
+Repeat installation for each terminal, including a portable copy. The template contains indicator defaults; broker data, accounts and workspace profiles are managed locally by MT4.
 
-**Psychological Levels**
-* Show levels/labels/historical plot, High color, Low color
+### Existing Local Profiles
 
----
+The configured MT4 installations include these separate profiles:
 
-## Timeframe Behavior
+- OANDA and OANDA Copy: `Fractional Disparity TradingView M15`, plus variants `2`, `3` and `4`.
+- IG: `Fractional Disparity TradingView M15`.
 
-* **All timeframes:** EMA lines
-* **Intraday (1m to 4h):** Session boxes, ADR, AWR, Time Separators
-* **Intraday only:** Daily Open, PDH/PDL, Pivot Points, M Levels
-* **Intraday + Daily:** PWH/PWL
-* **Intraday 3min and above:** AMR
-* **1m, 3m, 5m, 15m, 30m, 1h only:** Psychological Levels
-
----
+Select them from MT4's Profiles menu. The original Fractional Disparity profiles are preserved. The profile files themselves are stored in the respective terminal data folders.
 
 ## Credits
 
-* **Steve Mauro - Beat the Market Maker (BTMM)** - session box structure, M Levels, ADR/AWR/AMR range methodology, key level framework
-* **Version:** Pine Script v6
+- [Steve Mauro - Beat the Market Maker (BTMM)](https://beatthemarketmaker.com/): session structure, psychological levels, M Levels and market maker cycle methodology.
+- PVSRA: volume and price-spread-based candle classification.
+- Dean Malone: Traders Dynamic Index.
+- Implementations: Pine Script v6 and MQL4.

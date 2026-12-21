@@ -163,7 +163,6 @@ string psychologicalHighLabelText = ''
 string psychologicalLowLabelText = ''
 bool isMinuteChart = timeframe.isminutes
 bool isIntradayTimeframe = timeframe.isintraday
-bool isIntradayOrDailyTimeframe = isIntradayTimeframe or timeframe.isdaily
 bool isCrypto = syminfo.type == CRYPTO
 bool isNewDay = ta.change(dayStartTime) != 0
 
@@ -333,12 +332,12 @@ string dailyOpenLineExtend = extendDailyOpenLine ? extend.both : extend.none
 float dailyOpenPrice = showDailyOpenLine ? request.security(syminfo.tickerid, DAILY_TIMEFRAME, open, lookahead = barmerge.lookahead_on) : na
 bool showHistoricalDailyOpenLinesNow = showDailyOpenLine and showHistoricalDailyOpenLines and isIntradayTimeframe
 
-bool showPreviousDayHighLow = input.bool(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Show PDH/PDL Lines', defval = true, inline = 'highlow', tooltip = 'PDH/PDL show only on intraday timeframes, whereas PWH/PWL show up to the daily timeframe.')
-color previousDayHighLowColor = input.color(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Daily Color', defval = color.new(color.blue, 50), inline = 'highlow2')
+bool showPreviousDayHighLow = input.bool(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Show PDH/PDL Lines', defval = true, inline = 'highlow', tooltip = 'PDH/PDL and PWH/PWL show only on intraday timeframes.')
+color previousDayHighLowColor = input.color(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Daily Color', defval = color.new(#2962FF, 50), inline = 'highlow2')
 string previousDayHighLowStyleX = input.string(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Daily Style', defval = DASHED, options = [DOTTED, DASHED, SOLID], inline = 'highlow2')
 string previousDayHighLowStyle = f_resolveLineStyle(previousDayHighLowStyleX)
 bool showPreviousWeekHighLow = input.bool(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Show PWH/PWL Lines', defval = true, inline = 'highlow')
-color previousWeekHighLowColor = input.color(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Weekly Color', defval = color.new(color.green, 50), inline = 'highlow3')
+color previousWeekHighLowColor = input.color(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Weekly Color', defval = color.new(#4CAF50, 50), inline = 'highlow3')
 string previousWeekHighLowStyleX = input.string(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Weekly Style', defval = DASHED, options = [DOTTED, DASHED, SOLID], inline = 'highlow3')
 string previousWeekHighLowStyle = f_resolveLineStyle(previousWeekHighLowStyleX)
 bool showPreviousDayHighLowLabels = input.bool(group = 'Previous Day\'s High / Low (PDH / PDL) and Previous Week\'s High / Low (PWH / PWL)', title = 'Show Labels', defval = true, inline = 'highlow')
@@ -368,11 +367,11 @@ if showHistoricalDailyOpenLinesNow and not na(dayStartTime) and not na(dayEndTim
         line.set_extend(currentHistoricalDailyOpenLine, dailyOpenLineExtend)
 
 bool showADR = input.bool(group = 'Average Daily Range - ADR (intraday only)', title = 'Show ADR Line', defval = true, inline = 'adr')
-bool showDailyOpenADR = input.bool(group = 'Average Daily Range - ADR (intraday only)', title = 'Use Daily Open for ADR Calculation', defval = true, inline = 'adr', tooltip = 'Anchor ADR High/Low to the current daily candle open: ADR High = Daily Open + ADR, ADR Low = Daily Open - ADR. The ADR value still comes from completed daily high-low ranges. Turn off to project ADR from today current high/low, which can move intraday.')
+bool showDailyOpenADR = input.bool(group = 'Average Daily Range - ADR (intraday only)', title = 'Use Daily Open for ADR Calculation', defval = false, inline = 'adr', tooltip = 'Anchor ADR High/Low to the current daily candle open: ADR High = Daily Open + ADR, ADR Low = Daily Open - ADR. The ADR value is the previous completed daily ATR. Turn off for MT4-compatible moving levels that freeze when ADR is reached.')
 bool showADRLabels = input.bool(group = 'Average Daily Range - ADR (intraday only)', title = 'Show ADR Labels', defval = true, inline = 'adr1')
 bool showADR50 = input.bool(group = 'Average Daily Range - ADR (intraday only)', title = 'Show 50% ADR Lines and Labels', defval = false, inline = 'adr1')
 string adrMetricDisplayMode = input.string(RANGE_METRIC, 'ADR Range Metrics', options = ['Off', RANGE_METRIC, CURRENCY_METRIC, 'Percent'], group = 'Average Daily Range - ADR (intraday only)', inline = 'adr1')
-int adrRange = input.int(group = 'Average Daily Range - ADR (intraday only)', title = 'ADR Length (days)', defval = 14, minval = 1, maxval = 31, step = 1, inline = 'adr2', tooltip = 'Defaults taken from MT4. This defines how many days back to take into consideration when calculating the ADR')
+int adrRange = input.int(group = 'Average Daily Range - ADR (intraday only)', title = 'ADR Length (days)', defval = 14, minval = 1, maxval = 31, step = 1, inline = 'adr2', tooltip = 'MT4-compatible simple moving average of True Range over completed daily candles. Default: 14 days.')
 color adrColor = input.color(group = 'Average Daily Range - ADR (intraday only)', title = 'ADR Color', defval = color(#5f9ea0), inline = 'adr3')
 string adrStyleX = input.string(group = 'Average Daily Range - ADR (intraday only)', defval = SOLID, title = 'ADR Line Style', options = [DOTTED, DASHED, SOLID], inline = 'adr3')
 bool extendADRLines = input.bool(group = 'Average Daily Range - ADR (intraday only)', title = 'Extend ADR Lines in Both Directions', defval = false, inline = 'adr4')
@@ -380,25 +379,76 @@ string adrLineExtend = extendADRLines ? extend.both : extend.none
 string adrStyle = f_resolveLineStyle(adrStyleX)
 bool calculateADR = showADR and isIntradayTimeframe
 
-[dailyADRValue, dailyADRHighLevel, dailyADRLowLevel] =
- f_requestRangeLevels(
-    calculateADR,
+[dailyATRRaw, dailySessionOpen] =
+ request.security(
+    syminfo.tickerid,
     DAILY_TIMEFRAME,
-    adrRange,
-    showDailyOpenADR
+    [ta.sma(ta.tr(true), adrRange)[1], open],
+    lookahead = barmerge.lookahead_on
 )
+
+float dailyADRValue = calculateADR ? dailyATRRaw : na
+var float dailyADRHighLevel = na
+var float dailyADRLowLevel = na
+var float mt4ADRDayHigh = na
+var float mt4ADRDayLow = na
+var bool dailyADRHit = false
+
+if not calculateADR or na(dailyADRValue)
+    dailyADRHighLevel := na
+    dailyADRLowLevel := na
+    mt4ADRDayHigh := na
+    mt4ADRDayLow := na
+    dailyADRHit := false
+else if showDailyOpenADR
+    // Optional static mode. The MT4 marker itself uses the dynamic branch below.
+    dailyADRHighLevel := dailySessionOpen + dailyADRValue
+    dailyADRLowLevel := dailySessionOpen - dailyADRValue
+    mt4ADRDayHigh := currentDayHigh
+    mt4ADRDayLow := currentDayLow
+    dailyADRHit := currentDayHigh >= dailyADRHighLevel or currentDayLow <= dailyADRLowLevel
+else
+    // Match !SM_ADR_Marker: process each bar's low before its high, move the
+    // projections with today's extremes, then freeze both levels on first hit.
+    if isNewDay or na(mt4ADRDayHigh) or na(mt4ADRDayLow)
+        mt4ADRDayHigh := open
+        mt4ADRDayLow := open
+        dailyADRHighLevel := open + dailyADRValue
+        dailyADRLowLevel := open - dailyADRValue
+        dailyADRHit := false
+
+    if not dailyADRHit
+        float highBeforeLow = mt4ADRDayHigh
+        mt4ADRDayLow := math.min(mt4ADRDayLow, low)
+        bool reachedOnLow = mt4ADRDayHigh - mt4ADRDayLow >= dailyADRValue - syminfo.mintick / 2
+
+        if reachedOnLow
+            dailyADRHighLevel := highBeforeLow
+            dailyADRLowLevel := highBeforeLow - dailyADRValue
+            dailyADRHit := true
+        else
+            dailyADRHighLevel := mt4ADRDayLow + dailyADRValue
+            dailyADRLowLevel := mt4ADRDayHigh - dailyADRValue
+
+    if not dailyADRHit
+        mt4ADRDayHigh := math.max(mt4ADRDayHigh, high)
+        bool reachedOnHigh = mt4ADRDayHigh - mt4ADRDayLow >= dailyADRValue - syminfo.mintick / 2
+
+        if reachedOnHigh
+            dailyADRHighLevel := mt4ADRDayLow + dailyADRValue
+            dailyADRLowLevel := mt4ADRDayLow
+            dailyADRHit := true
+        else
+            dailyADRHighLevel := mt4ADRDayLow + dailyADRValue
+            dailyADRLowLevel := mt4ADRDayHigh - dailyADRValue
+
+    if dailyADRHit
+        mt4ADRDayHigh := math.max(mt4ADRDayHigh, high)
+        mt4ADRDayLow := math.min(mt4ADRDayLow, low)
 
 float dailyADR50HighLevel = dailyADRHighLevel - dailyADRValue / 2
 float dailyADR50LowLevel = dailyADRLowLevel + dailyADRValue / 2
 bool showADRMetrics = adrMetricDisplayMode != 'Off'
-var bool dailyADRHit = false
-bool dailyADRHighHit = calculateADR and not na(dailyADRHighLevel) and not na(currentDayHigh) and currentDayHigh >= dailyADRHighLevel
-bool dailyADRLowHit = calculateADR and not na(dailyADRLowLevel) and not na(currentDayLow) and currentDayLow <= dailyADRLowLevel
-bool dailyADRHitNow = dailyADRHighHit or dailyADRLowHit
-if isNewDay or not calculateADR
-    dailyADRHit := false
-if dailyADRHitNow
-    dailyADRHit := true
 color activeADRColor = dailyADRHit ? color.red : adrColor
 int activeADRLineWidth = dailyADRHit ? 2 : 1
 
@@ -570,9 +620,9 @@ f_psychologicalSessionDayAllowed(string session, string tz, int sessionStartTime
     str.contains(sessionDays, str.tostring(dayofweek(sessionStartTimestamp, tz)))
 
 bool showPsychologicalLevelsOnSupportedMinuteCharts = isMinuteChart and (timeframe.multiplier == 60 or timeframe.multiplier == 30 or timeframe.multiplier == 15 or timeframe.multiplier == 5 or timeframe.multiplier == 3 or timeframe.multiplier == 1)
-bool showPsychologicalLevels = input.bool(group = 'Weekly Psychological Levels (Intraday Only)', defval = false, title = 'Show Psychological Levels', inline = 'psyconf') and showPsychologicalLevelsOnSupportedMinuteCharts
-bool showPsychologicalLevelLabels = input.bool(group = 'Weekly Psychological Levels (Intraday Only)', defval = false, title = 'Show Psychological Level Labels', inline = 'psyconf', tooltip = 'The psychological High/Low will only show on these timeframes: 1h/30min/15min/5min/3min/1min. It is disabled on all others. This is because the calculation requires a candle to start at the correct time for Sydney/Tokyo but in other timeframes the data does not have values at the designated time for the Sydney/Tokyo sessions.') and showPsychologicalLevels
-bool showAllHistoricalPsychologicalLevels = input.bool(group = 'Weekly Psychological Levels (Intraday Only)', defval = false, title = 'Show Historical Psychological Levels', inline = 'psyconf') and showPsychologicalLevels
+bool showPsychologicalLevels = input.bool(group = 'Weekly Psychological Levels (Intraday Only)', defval = true, title = 'Show Psychological Levels', inline = 'psyconf') and showPsychologicalLevelsOnSupportedMinuteCharts
+bool showPsychologicalLevelLabels = input.bool(group = 'Weekly Psychological Levels (Intraday Only)', defval = true, title = 'Show Psychological Level Labels', inline = 'psyconf', tooltip = 'The psychological High/Low will only show on these timeframes: 1h/30min/15min/5min/3min/1min. It is disabled on all others. This is because the calculation requires a candle to start at the correct time for Sydney/Tokyo but in other timeframes the data does not have values at the designated time for the Sydney/Tokyo sessions.') and showPsychologicalLevels
+bool showAllHistoricalPsychologicalLevels = input.bool(group = 'Weekly Psychological Levels (Intraday Only)', defval = true, title = 'Show Historical Psychological Levels', inline = 'psyconf') and showPsychologicalLevels
 color psychologicalLevelHighColor = input.color(group = 'Weekly Psychological Levels (Intraday Only)', title = 'Psychological High Color', defval = color(#ff9800), inline = 'psyconf1')
 color psychologicalLevelLowColor = input.color(group = 'Weekly Psychological Levels (Intraday Only)', title = 'Psychological Low Color', defval = color(#ff9800), inline = 'psyconf1')
 
@@ -671,14 +721,14 @@ if barstate.islast
         previousDayHighLabel := f_deleteLabel(previousDayHighLabel)
         previousDayLowLabel := f_deleteLabel(previousDayLowLabel)
 
-    if isIntradayOrDailyTimeframe and showPreviousWeekHighLow
+    if isIntradayTimeframe and showPreviousWeekHighLow
         previousWeekHighLine := f_upsertLine(previousWeekHighLine, dayStartTime, previousWeekHigh, dayEndTime, previousWeekHigh, previousWeekHighLowColor, previousWeekHighLowStyle, previousWeekLineExtend)
         previousWeekLowLine := f_upsertLine(previousWeekLowLine, dayStartTime, previousWeekLow, dayEndTime, previousWeekLow, previousWeekHighLowColor, previousWeekHighLowStyle, previousWeekLineExtend)
     else
         previousWeekHighLine := f_deleteLine(previousWeekHighLine)
         previousWeekLowLine := f_deleteLine(previousWeekLowLine)
 
-    if isIntradayOrDailyTimeframe and showPreviousWeekHighLow and showPreviousDayHighLowLabels
+    if isIntradayTimeframe and showPreviousWeekHighLow and showPreviousDayHighLowLabels
         previousWeekHighLabel := f_upsertLabel(previousWeekHighLabel, dayEndTime, previousWeekHigh, PWH_LABEL, previousWeekHighLowColor)
         previousWeekLowLabel := f_upsertLabel(previousWeekLowLabel, dayEndTime, previousWeekLow, PWL_LABEL, previousWeekHighLowColor)
     else

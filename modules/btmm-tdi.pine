@@ -1,0 +1,78 @@
+//@version=6
+indicator(title = 'BTMM Traders Dynamic Index', shorttitle = 'BTMM TDI', overlay = false)
+
+// Canonical TDI defaults attributed to Dean Malone and used in BTMM material:
+// RSI(13), SMA(2) price line, SMA(7) signal line, SMA(34) market base line,
+// and volatility bands at 1.6185 sample standard deviations of raw RSI.
+
+series float rsiSource = input.source(close, 'RSI source', group = 'TDI Settings')
+int rsiLength = input.int(13, 'RSI length', minval = 2, group = 'TDI Settings')
+int priceLineLength = input.int(2, 'Price line SMA', minval = 1, group = 'TDI Settings')
+int signalLineLength = input.int(7, 'Signal line SMA', minval = 1, group = 'TDI Settings')
+int marketBaseLength = input.int(34, 'Market base / band length', minval = 2, group = 'TDI Settings')
+float bandMultiplier = input.float(1.6185, 'Band deviation', minval = 0.1, step = 0.0001, group = 'TDI Settings')
+
+bool showMarketBase = input.bool(true, 'Market base line', group = 'Display')
+bool showBands = input.bool(true, 'Volatility bands', group = 'Display')
+bool shadeExtremeZones = input.bool(false, 'Shade 68/32 extreme zones', group = 'Display')
+bool showExtremeFlags = input.bool(true, 'Extreme flags', group = 'Display', tooltip = 'One flag per newly reached severity during an extreme episode. These are oscillator-location clues, not trade signals.')
+
+color priceLineColor = input.color(color.rgb(0, 196, 118), 'RSI price line', group = 'Colors')
+color signalLineColor = input.color(color.rgb(239, 68, 68), 'Trade signal line', group = 'Colors')
+color marketBaseColor = input.color(color.rgb(250, 204, 21), 'Market base line', group = 'Colors')
+color volatilityBandColor = input.color(color.rgb(59, 130, 246), 'Volatility bands', group = 'Colors')
+color upperLevelColor = input.color(color.new(color.red, 45), '68 level', group = 'Reference Level Colors', inline = 'levels')
+color middleLevelColor = input.color(color.new(color.gray, 55), '50 level', group = 'Reference Level Colors', inline = 'levels')
+color lowerLevelColor = input.color(color.new(color.teal, 45), '32 level', group = 'Reference Level Colors', inline = 'levels')
+color bullishColor = input.color(color.rgb(0, 229, 255), 'Bullish 32', group = 'Extreme Flags', inline = 'bull')
+color bullishDeepColor = input.color(color.rgb(182, 255, 0), 'Deep 25', group = 'Extreme Flags', inline = 'bull')
+color bullishExceptionalColor = input.color(color.rgb(255, 215, 0), 'Exceptional 20', group = 'Extreme Flags', inline = 'bull')
+color bearishColor = input.color(color.rgb(255, 138, 0), 'Bearish 68', group = 'Extreme Flags', inline = 'bear')
+color bearishDeepColor = input.color(color.rgb(255, 61, 113), 'Deep 75', group = 'Extreme Flags', inline = 'bear')
+color bearishExceptionalColor = input.color(color.rgb(176, 0, 255), 'Exceptional 80', group = 'Extreme Flags', inline = 'bear')
+
+float rawRsi = ta.rsi(rsiSource, rsiLength)
+float priceLine = ta.sma(rawRsi, priceLineLength)
+float signalLine = ta.sma(rawRsi, signalLineLength)
+float marketBaseLine = ta.sma(rawRsi, marketBaseLength)
+float sampleDeviation = ta.stdev(rawRsi, marketBaseLength, false)
+float upperBand = marketBaseLine + bandMultiplier * sampleDeviation
+float lowerBand = marketBaseLine - bandMultiplier * sampleDeviation
+
+int bearishSeverity = priceLine >= 80 ? 3 : priceLine >= 75 ? 2 : priceLine >= 68 ? 1 : 0
+int bullishSeverity = priceLine <= 20 ? 3 : priceLine <= 25 ? 2 : priceLine <= 32 ? 1 : 0
+var int activeBearishSeverity = 0
+var int activeBullishSeverity = 0
+bool newBearishSeverity = false
+bool newBullishSeverity = false
+
+if barstate.isconfirmed
+    if bearishSeverity == 0
+        activeBearishSeverity := 0
+    else if bearishSeverity > activeBearishSeverity
+        activeBearishSeverity := bearishSeverity
+        newBearishSeverity := true
+
+    if bullishSeverity == 0
+        activeBullishSeverity := 0
+    else if bullishSeverity > activeBullishSeverity
+        activeBullishSeverity := bullishSeverity
+        newBullishSeverity := true
+
+color activeBearishFlagColor = bearishSeverity == 3 ? bearishExceptionalColor : bearishSeverity == 2 ? bearishDeepColor : bearishColor
+color activeBullishFlagColor = bullishSeverity == 3 ? bullishExceptionalColor : bullishSeverity == 2 ? bullishDeepColor : bullishColor
+
+plotshape(showExtremeFlags and newBearishSeverity ? priceLine + 3.0 : na, title = 'Bearish extreme', style = shape.diamond, location = location.absolute, color = activeBearishFlagColor, size = size.tiny)
+plotshape(showExtremeFlags and newBullishSeverity ? priceLine - 3.0 : na, title = 'Bullish extreme', style = shape.diamond, location = location.absolute, color = activeBullishFlagColor, size = size.tiny)
+
+plot(priceLine, 'RSI Price Line', color = priceLineColor, linewidth = 2)
+plot(signalLine, 'Trade Signal Line', color = signalLineColor, linewidth = 2)
+plot(showMarketBase ? marketBaseLine : na, 'Market Base Line', color = marketBaseColor, linewidth = 2)
+plot(showBands ? upperBand : na, 'Upper Volatility Band', color = volatilityBandColor, linewidth = 1)
+plot(showBands ? lowerBand : na, 'Lower Volatility Band', color = volatilityBandColor, linewidth = 1)
+
+hline(68, '68', color = upperLevelColor, linestyle = hline.style_dashed)
+hline(50, '50', color = middleLevelColor, linestyle = hline.style_dotted)
+hline(32, '32', color = lowerLevelColor, linestyle = hline.style_dashed)
+
+bgcolor(shadeExtremeZones and priceLine >= 68 ? color.new(color.red, 92) : shadeExtremeZones and priceLine <= 32 ? color.new(color.teal, 92) : na, title = 'Extreme-zone shading')

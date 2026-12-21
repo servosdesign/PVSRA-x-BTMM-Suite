@@ -1,44 +1,42 @@
 //@version=6
 indicator(title = 'PVSRA Vector Candles', shorttitle = 'PVSRA Candles', overlay = true)
 
+bool showPvsraVectorCandles = input.bool(title = 'Show Vector Candles', group = 'Candle Colors', defval = true, tooltip = 'Turn off to keep the chart candles unmodified.')
 color vectorRedCandleColor = input.color(title = 'Vector: Red', group = 'Candle Colors', defval = #FF5252, inline = 'vectorCandles', tooltip = 'Bull bars are green and bear bars are red when the bar is with volume >= 200% of the average volume of the 10 previous bars, or bars where the product of candle spread x candle volume is >= the highest for the 10 previous bars.\nBull bars are blue and bear bars are violet when the bar is with volume >= 150% of the average volume of the 10 previous bars.')
 color vectorGreenCandleColor = input.color(title = 'Vector: Green', group = 'Candle Colors', defval = #00E676, inline = 'vectorCandles')
 color vectorVioletCandleColor = input.color(title = 'Vector: Violet', group = 'Candle Colors', defval = #E040FB, inline = 'vectorCandles')
 color vectorBlueCandleColor = input.color(title = 'Vector: Blue', group = 'Candle Colors', defval = #2962ff, inline = 'vectorCandles')
-color bullNormalCandleColor = input.color(title = 'Non-Vector: Up', group = 'Candle Colors', defval = #999999, inline = 'nonVectorCandles')
-color bearNormalCandleColor = input.color(title = 'Non-Vector: Down', group = 'Candle Colors', defval = #4d4d4d, inline = 'nonVectorCandles', tooltip = 'Bull bars are light gray and bear bars are dark gray when none of the red/green/blue/violet vector conditions are met.')
-color regularCandleBorderColor = (#9c9c9c)
+color nonVectorUpCandleColor = input.color(title = 'Non-Vector: Up', group = 'Candle Colors', defval = #999999, inline = 'nonVectorCandles')
+color nonVectorDownCandleColor = input.color(title = 'Non-Vector: Down', group = 'Candle Colors', defval = #4d4d4d, inline = 'nonVectorCandles', tooltip = 'Bull bars are light gray and bear bars are dark gray when none of the red/green/blue/violet vector conditions are met.')
+color bearishCandleWickColor = #f77c80
 
-float averageVolume = ta.sma(volume[1], 10)
-float highLowWeightedVolume = volume * (high - low)
-float highestRecentHighLowWeightedVolume = ta.highest(highLowWeightedVolume[1], 10)
+f_calcPvsraColor() =>
+    float averageVolume = ta.sma(volume[1], 10)
+    float volumeSpread = volume * math.abs(high - low)
+    float highestVolumeSpread = ta.highest(volumeSpread[1], 10)
+    bool highVolumeVector = not na(averageVolume) and not na(highestVolumeSpread) and
+     (volume >= averageVolume * 2 or volumeSpread >= highestVolumeSpread)
+    bool mediumVolumeVector = not highVolumeVector and not na(averageVolume) and volume >= averageVolume * 1.5
+    bool bullishCandle = close >= open
+    color candleColor = highVolumeVector ? bullishCandle ? vectorGreenCandleColor : vectorRedCandleColor :
+     mediumVolumeVector ? bullishCandle ? vectorBlueCandleColor : vectorVioletCandleColor :
+      bullishCandle ? nonVectorUpCandleColor : nonVectorDownCandleColor
 
-bool isHighVectorVolume = volume >= averageVolume * 2 or highLowWeightedVolume >= highestRecentHighLowWeightedVolume
-bool isMediumVectorVolume = volume >= averageVolume * 1.5
-bool isVectorCandle = isHighVectorVolume or isMediumVectorVolume
-bool isBullCandle = close > open
+    [candleColor, highVolumeVector or mediumVolumeVector, averageVolume, volumeSpread, highestVolumeSpread, bullishCandle]
 
-color candleColor = isBullCandle ?
-     isHighVectorVolume ? vectorGreenCandleColor :
-      isMediumVectorVolume ? vectorBlueCandleColor :
-       bullNormalCandleColor :
-     isHighVectorVolume ? vectorRedCandleColor :
-      isMediumVectorVolume ? vectorVioletCandleColor :
-       bearNormalCandleColor
-bool isRegularBullCandle = isBullCandle and not isVectorCandle
-color candleWickColor = color.black
-color candleBorderColor = isVectorCandle or not isBullCandle ? candleColor : regularCandleBorderColor
+[pvsraColor, _, _, _, _, bullishCandle] = f_calcPvsraColor()
+color candleWickColor = bullishCandle ? color.black : bearishCandleWickColor
 
-barcolor(color.new(candleColor, 100))
+barcolor(showPvsraVectorCandles ? color.new(pvsraColor, 100) : na)
 
 plotcandle(
-     open,
-     high,
-     low,
-     close,
+     showPvsraVectorCandles ? open : na,
+     showPvsraVectorCandles ? high : na,
+     showPvsraVectorCandles ? low : na,
+     showPvsraVectorCandles ? close : na,
      title = 'Vector Candles',
-     color = candleColor,
+     color = pvsraColor,
      wickcolor = candleWickColor,
-     bordercolor = candleBorderColor,
+     bordercolor = pvsraColor,
      display = display.all
 )
