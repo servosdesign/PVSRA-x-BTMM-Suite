@@ -1,12 +1,26 @@
-# PVSRA × BTMM Suite
+# BTMM Indicator Suite for TradingView & MT4
 
-![Indicator Preview](EURUSD-preview.png)
+![TradingView BTMM modular chart on SPX M15](screenshots/tradingview-btmm.png)
+
+*The current TradingView setup: BTMM EMAs, market sessions, stop hunt zones, daily and weekly price levels, and time separators.*
 
 ## Overview
 
-A personal collection of TradingView and MetaTrader 4 indicators inspired by Steve Mauro's Beat the Market Maker (BTMM) methodology, with optional PVSRA vector candle coloring.
+A personal collection of TradingView and MetaTrader 4 indicators inspired by Steve Mauro's Beat the Market Maker (BTMM) methodology. The primary setup uses independent BTMM modules and a shared chart palette across both platforms.
 
-The suite provides EMA structure, market session ranges, stop hunt zones, daily and weekly price levels, ADR/AWR/AMR projections, pivots, M Levels, psychological levels, and time separators. It is available as an all-in-one Pine Script v6 overlay and as independent indicators for a configurable chart layout.
+The suite provides EMA structure, market session ranges, stop hunt zones, daily and weekly price levels, ADR/AWR/AMR projections, pivots, M Levels, psychological levels, and time separators. The repository retains its original PVSRA × BTMM Suite name, with the all-in-one Pine overlay and PVSRA vector coloring available as optional alternatives.
+
+## MT4 Chart Matrices
+
+### OANDA Forex
+
+![OANDA MT4 nine-chart forex matrix](screenshots/mt4-oanda-forex-matrix.png)
+
+### IG Multi-Asset
+
+![IG MT4 nine-chart matrix of indices, metals, oil and Bitcoin](screenshots/mt4-ig-multi-asset-matrix.png)
+
+These screenshots show the actual 15-minute chart layouts, using the modular BTMM indicators and matching candle styling.
 
 ## Indicators
 
@@ -14,15 +28,15 @@ The suite provides EMA structure, market session ranges, stop hunt zones, daily 
 
 | Script | Purpose |
 | --- | --- |
-| [pvrsa-x-btmm-suit.pine](pvrsa-x-btmm-suit.pine) | All-in-one overlay with EMAs, optional vector candles, sessions, time separators and price levels |
 | [btmm-emas.pine](modules/btmm-emas.pine) | Five configurable EMAs |
 | [btmm-day-week-lines.pine](modules/btmm-day-week-lines.pine) | Daily and weekly separators and optional day labels |
 | [btmm-horizontal-lines.pine](modules/btmm-horizontal-lines.pine) | Daily open, previous period levels, ADR/AWR/AMR, pivots, M Levels and psychological levels |
 | [btmm-session-boxes.pine](modules/btmm-session-boxes.pine) | Market session boxes, range metrics and Asia levels |
 | [btmm-session-boxes-stop-hunt.pine](modules/btmm-session-boxes-stop-hunt.pine) | Session boxes with additional stop hunt zones |
-| [pvrsa-vector-candles.pine](modules/pvrsa-vector-candles.pine) | Optional volume-based candle coloring |
 | [btmm-tdi.pine](modules/btmm-tdi.pine) | Optional Traders Dynamic Index oscillator |
 | [closed-candles-only.pine](modules/closed-candles-only.pine) | Optional overlay displaying confirmed candles only |
+| [pvrsa-vector-candles.pine](modules/pvrsa-vector-candles.pine) | Optional volume-based candle coloring |
+| [pvrsa-x-btmm-suit.pine](pvrsa-x-btmm-suit.pine) | Optional all-in-one overlay with EMAs, vector candles, sessions, time separators and price levels |
 
 ### MetaTrader 4 (MQL4)
 
@@ -101,6 +115,12 @@ MT4 candle defaults:
 Native MT4 bodies retain their zoom-dependent widths. Custom wick overlays default to coloring by the previous close; native bodies retain MT4's open/close direction. EMAs, level lines, session boxes and separators are drawn behind the candles by default. Compact one-pixel dashed levels use equal six-pixel strokes with four-pixel gaps. Right-side level labels default to a 7-point font.
 
 ### Optional PVSRA and TDI
+
+PVSRA and the original all-in-one overlay are available for alternative chart setups. The main modular BTMM layout uses standard candle styling.
+
+![All-in-one PVSRA BTMM overlay on SPX M15 with vector coloring enabled](screenshots/tradingview-pvsra-all-in-one.png)
+
+*Current all-in-one TradingView setup with optional PVSRA vector coloring enabled.*
 
 PVSRA compares each candle against the previous ten completed candles:
 
