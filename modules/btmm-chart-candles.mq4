@@ -65,23 +65,28 @@ void ConfigureChartCandles()
 
 bool UpdateGeometry()
 {
+   long height=ChartGetInteger(0,CHART_HEIGHT_IN_PIXELS,0);
+   double pixel=height>0?(ChartGetDouble(0,CHART_PRICE_MAX)-ChartGetDouble(0,CHART_PRICE_MIN))/height:0;
+   bool pixelChanged=MathAbs(pixel-pricePerPixel)>MathMax(_Point*0.0001,pricePerPixel*0.005);
    if(NativeBodies())
    {
-      if(bodyWidth!=0) return false;
-      bodyWidth=1;
-      SetIndexStyle(0,DRAW_HISTOGRAM,STYLE_SOLID,1,BearWick);
-      SetIndexStyle(1,DRAW_HISTOGRAM,STYLE_SOLID,1,BullWick);
-      SetIndexStyle(2,DRAW_HISTOGRAM,STYLE_SOLID,1,BearWick);
-      SetIndexStyle(3,DRAW_HISTOGRAM,STYLE_SOLID,1,BullWick);
-      for(int i=4;i<8;i++) SetIndexStyle(i,DRAW_NONE);
-      return true;
+      bool changed=bodyWidth==0 || pixelChanged;
+      if(bodyWidth==0)
+      {
+         bodyWidth=1;
+         SetIndexStyle(0,DRAW_HISTOGRAM,STYLE_SOLID,1,BearWick);
+         SetIndexStyle(1,DRAW_HISTOGRAM,STYLE_SOLID,1,BullWick);
+         SetIndexStyle(2,DRAW_HISTOGRAM,STYLE_SOLID,1,BearWick);
+         SetIndexStyle(3,DRAW_HISTOGRAM,STYLE_SOLID,1,BullWick);
+         for(int i=4;i<8;i++) SetIndexStyle(i,DRAW_NONE);
+      }
+      if(changed) pricePerPixel=MathMax(0,pixel);
+      return changed;
    }
    int zoom=(int)ChartGetInteger(0,CHART_SCALE);
    int widths[6]={1,1,3,5,5,5};
    int width=widths[MathMax(0,MathMin(5,zoom))];
-   long height=ChartGetInteger(0,CHART_HEIGHT_IN_PIXELS,0);
-   double pixel=height>0?(ChartGetDouble(0,CHART_PRICE_MAX)-ChartGetDouble(0,CHART_PRICE_MIN))/height:0;
-   bool changed=width!=bodyWidth || MathAbs(pixel-pricePerPixel)>MathMax(_Point*0.0001,pricePerPixel*0.005);
+   bool changed=width!=bodyWidth || pixelChanged;
    if(width!=bodyWidth)
    {
       bodyWidth=width;
@@ -173,12 +178,14 @@ void DrawBar(int shift,double openPrice,double highPrice,double lowPrice,double 
    double top=MathMax(openPrice,closePrice),bottom=MathMin(openPrice,closePrice);
    if(NativeBodies())
    {
-      // Native bodies keep their exact zoom-dependent width and border.
-      // Only recolor the upper and lower wick, outside the body itself.
+      // Keep the native body border visible. MT4 rounds histogram endpoints
+      // to pixels, so leave a one-pixel guard at each open/close edge.
       wickBear[shift]=EMPTY_VALUE;wickBull[shift]=EMPTY_VALUE;
       borderBear[shift]=EMPTY_VALUE;borderBull[shift]=EMPTY_VALUE;
-      if(highPrice>top) SetPair(wickBear,wickBull,shift,highPrice,top,rising);
-      if(lowPrice<bottom) SetPair(borderBear,borderBull,shift,bottom,lowPrice,rising);
+      double guard=pricePerPixel;
+      if(top-bottom<pricePerPixel) guard=2*pricePerPixel;
+      if(guard>0 && highPrice>top+guard) SetPair(wickBear,wickBull,shift,highPrice,top+guard,rising);
+      if(guard>0 && lowPrice<bottom-guard) SetPair(borderBear,borderBull,shift,bottom-guard,lowPrice,rising);
       bodyBear[shift]=EMPTY_VALUE;bodyBull[shift]=EMPTY_VALUE;
       dojiBear[shift]=EMPTY_VALUE;dojiBull[shift]=EMPTY_VALUE;
       return;
@@ -226,7 +233,7 @@ void RefreshChartGeometry()
    if(!NativeBodies() && (ChartGetInteger(0,CHART_MODE)!=CHART_LINE || ChartGetInteger(0,CHART_COLOR_CHART_LINE)!=clrNONE))
       ConfigureChartCandles();
    bool redraw=UpdateNativeWickColors();
-   if(!NativeBodies() && RefreshVisibleBars(UpdateGeometry())) redraw=true;
+   if(RefreshVisibleBars(UpdateGeometry())) redraw=true;
    if(redraw) ChartRedraw();
    refreshing=false;
 }
@@ -234,8 +241,7 @@ void RefreshChartGeometry()
 void OnChartEvent(const int id,const long &lparam,const double &dparam,const string &sparam)
 {
    if(id!=CHARTEVENT_CHART_CHANGE) return;
-   // Only the border thickness needs a scale-dependent refresh. The terminal
-   // scrolls the candle buffers together with every other price series.
+   // Refresh pixel-dependent wick clipping and body borders when the view changes.
    RefreshChartGeometry();
 }
 
@@ -246,6 +252,6 @@ int OnCalculate(const int rates_total,const int prev_calculated,const datetime &
    int oldest=prev_calculated<=0?rates_total-1:MathMin(rates_total-1,rates_total-prev_calculated);
    for(int i=oldest;i>=0;i--)
       DrawBar(i,open[i],high[i],low[i],close[i],i+1<rates_total?close[i+1]:open[i]);
-   if(!NativeBodies()) RefreshVisibleBars(geometryChanged);
+   RefreshVisibleBars(geometryChanged);
    return rates_total;
 }
