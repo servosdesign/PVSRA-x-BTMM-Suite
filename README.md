@@ -1,8 +1,8 @@
 # BTMM Indicator Suite for TradingView & MT4
 
-![TradingView BTMM modular chart on SPX M15](screenshots/tradingview-btmm.png)
+![TradingView BTMM modular chart on US Oil M15, December 21-22, 2026](screenshots/tradingview-btmm.png)
 
-*The current TradingView setup: BTMM EMAs, market sessions, stop hunt zones, daily and weekly price levels, and time separators.*
+*US Oil, 15-minute chart, December 21-22, 2026. The modular BTMM setup shows the Asia range, Brinks sessions, stop hunt zones, EMAs, daily and weekly levels, and an ADR hit.*
 
 ## Overview
 
@@ -20,7 +20,7 @@ The suite provides EMA structure, market session ranges, stop hunt zones, daily 
 
 ![IG MT4 nine-chart matrix of indices, metals, oil and Bitcoin](screenshots/mt4-ig-multi-asset-matrix.png)
 
-These screenshots show the actual 15-minute chart layouts, using the modular BTMM indicators and matching candle styling.
+These screenshots show the actual 15-minute chart layouts on December 22, 2026, using the modular BTMM indicators and updated wick styling.
 
 ## Indicators
 
@@ -118,9 +118,9 @@ Native MT4 bodies retain their zoom-dependent widths. Custom wick overlays defau
 
 PVSRA and the original all-in-one overlay are available for alternative chart setups. The main modular BTMM layout uses standard candle styling.
 
-![All-in-one PVSRA BTMM overlay on SPX M15 with vector coloring enabled](screenshots/tradingview-pvsra-all-in-one.png)
+![All-in-one PVSRA BTMM overlay on US Oil M15, December 21-22, 2026](screenshots/tradingview-pvsra-all-in-one.png)
 
-*Current all-in-one TradingView setup with optional PVSRA vector coloring enabled.*
+*The same US Oil session with the optional all-in-one suite and vector candle coloring enabled.*
 
 PVSRA compares each candle against the previous ten completed candles:
 
