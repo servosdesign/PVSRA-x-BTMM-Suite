@@ -1,0 +1,60 @@
+[b]Overview[/b]
+
+This indicator brings together the previous trading period's price references, a developing daily range projection and the first Asian range of the week. Its purpose is to distinguish fixed historical context from reference levels that change as the current trading period develops.
+
+The components serve different parts of the same chart review: previous highs and lows show the boundaries of completed periods, the daily open provides a reference price, the developing range projection describes the current day's expansion relative to recent volatility, and the weekly psychological levels preserve the Sunday-to-Monday range as an additional reference. These are descriptive price levels, not trade signals.
+
+[b]Daily and weekly reference prices[/b]
+
+[list]
+[*]Open: the opening price of the current daily candle. An optional history mode retains previous daily opens.
+[*]PDH and PDL: the high and low of the last completed daily candle.
+[*]PWH and PWL: the high and low of the last completed weekly candle.
+[/list]
+
+The daily and weekly boundaries follow the symbol's data feed. The lines and their labels normally extend across the current daily period, with optional extension in both directions.
+
+[b]Adaptive daily range[/b]
+
+The value labeled ADR is the simple average of the true ranges of the preceding 14 completed daily candles, rather than a simple average of high minus low. Each true range is the largest of the daily high-low difference and the absolute differences between that day's extremes and the previous close.
+
+In the default moving mode, the upper projection equals the running daily low plus the ADR value, and the lower projection equals the running daily high minus the ADR value. As the day expands, these projections move inward. When the observed high-low distance reaches the reference range, the indicator freezes both projections at that first detected hit and changes their color to red.
+
+For example, with a reference range of 100 price units and an observed high of 1,045 and low of 985, the moving projections are 1,085 and 945. These are the limits implied by the observed extremes, not a forecast that price will visit either one.
+
+The optional Daily Open mode uses fixed upper and lower projections one ADR above and below the opening price. In that mode, the color changes when price reaches either projection. The 50% options place intermediate reference levels, and the metric labels show the calculated range and its three-times multiple.
+
+[b]Weekly and monthly range options[/b]
+
+The optional AWR and AMR values are averages of the high-low spans of the previous four completed weekly candles and six completed monthly candles, respectively. They are disabled by default. Each can project from the opening price or from the developing period's extremes. The running extremes are accumulated from available chart bars as the period unfolds. Optional half-range levels use the same reference distance.
+
+[b]Psychological levels, pivots and midpoints[/b]
+
+The psychological high and low track the weekly Asia window, from Sunday at 17:00 to Monday at 01:00 New York time. These levels update while that opening range develops, then remain available as weekly references. Historical display can retain ranges from earlier weeks.
+
+Classic daily pivots are optional. The central pivot is the average of the previous day's high, low and close; resistance and support levels use the corresponding standard pivot formulas. M0 through M5 are the midpoints of adjacent pivot zones between S3 and R3. Each group can be enabled independently.
+
+[b]How to use[/b]
+
+[list=1]
+[*]Add the indicator to a standard intraday candlestick chart. A 15-minute chart is a useful starting point for reviewing the default level groups.
+[*]Compare the developing day's high and low with the previous day's range, daily open and ADR projections. The red ADR state indicates the condition described above, rather than an instruction to reverse a position.
+[*]Use the Inputs tab to choose the static or moving anchor, available range lengths, metric format, labels and line styles. Enable only the additional level groups needed for your analysis.
+[*]If distant levels compress the candles, enable the price-scale option that scales to the price chart only.
+[/list]
+
+[b]Implementation and limitations[/b]
+
+The distinct contribution of this arrangement is its shared display of completed-period price references and a stateful daily range projection that stops moving once the measured range is reached. It preserves the first Asian range of the week alongside that daily context. The weekly and monthly averages use completed periods; their moving projections use only extremes accumulated so far on the chart.
+
+The displayed current-day projections can extend backward to today's opening timestamp and change as new information arrives. Historical psychological lines also represent the completed opening range from its starting timestamp. A line drawn across earlier candles must not be interpreted as having been known at every one of those earlier candles.
+
+Daily true range and previous-period values depend on the symbol's data feed. When the historical chart begins partway through a period, the accumulated extremes may be incomplete. Intraday candles contain open, high, low and close values but do not reveal the precise order of every trade within the candle. The moving ADR calculation resolves this ambiguity by processing each bar's low before its high; the exact hit can differ on another chart timeframe.
+
+The Daily Open display requires a minute-based intraday chart. The other main level groups are restricted to intraday charts, AMR requires at least 3 minutes, and weekly psychological levels are available on 1, 3, 5, 15, 30 and 60-minute charts. The metric options show price distances in pips, ticks, currency units or as a percentage of the current closing price, without modeling position size or trading costs.
+
+Average ranges describe past volatility. They do not establish a maximum daily move, a reliable reversal level, or a probability of a specific outcome.
+
+[b]Acknowledgment[/b]
+
+The session-based psychological levels and M-level framework are inspired by Steve Mauro. Earlier versions used range and price-level helpers from the TradersReality Pine library. This version calculates the displayed levels directly, with configurable completed-period averages and a first-hit daily range state.

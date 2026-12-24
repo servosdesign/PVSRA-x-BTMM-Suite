@@ -1,0 +1,51 @@
+[b]Overview[/b]
+
+This overlay measures the price range of configurable trading sessions and projects two reference zones beyond the completed Asian range. It is designed for intraday chart review: the session boxes identify when a move occurred, the high and low describe its extent, and the projected zones provide a consistent distance scale for comparing later price movements.
+
+[b]Session windows[/b]
+
+The default clock times are:
+[list]
+[*]Asia: 17:00 to 01:00 New York time, crossing midnight.
+[*]European Brinks: 08:00 to 09:00 London time.
+[*]London: 08:00 to 17:00 London time.
+[*]US Brinks: 09:00 to 10:00 New York time.
+[*]New York: 09:30 to 13:00 New York time.
+[/list]
+
+Asia and the two Brinks windows are enabled by default. London and New York can be enabled independently. The session clocks use the New York and London time zones, rather than a fixed offset from the chart's displayed time zone. Each box uses the configured opening and closing timestamps for its horizontal boundaries. Its vertical boundaries update to the highest high and lowest low of the included chart candles.
+
+The optional Asia high, low and midpoint lines carry that range forward toward the daily period's close. The midpoint is the arithmetic average of the high and low. Range labels can display forex pips, minimum-price-increment ticks for other instruments, a price difference in the symbol's currency, or a percentage of the session's opening price. Currency labels represent price differences, not position profit or loss.
+
+[b]Projected zones[/b]
+
+After the Asian range has finished accumulating, the indicator places an upper zone above its high and a lower zone below its low. The inner and outer distances determine the near and far edges of each zone. The boxes normally run from the configured Asia end to the New York opening.
+
+In Auto mode, the default distances are 25 and 50 pips for forex instruments, or 10% and 20% of the average daily true range for other markets. The volatility reference is the simple average of the true ranges of the previous 14 completed daily candles. True range accounts for the daily high-low span and gaps from the preceding close.
+
+Pips, points, ticks and a percentage of that range can also be selected manually. Optional extended zones add a further distance beyond the outer edge. The latest set is displayed by default; the Previous Sessions setting retains additional completed sessions for comparison.
+
+The term "stop hunt zone" describes the location of these projected reference areas. The script has no order-book information and cannot establish where actual stop orders are placed, identify market participants, or detect their intentions.
+
+[b]How to use[/b]
+
+[list=1]
+[*]Start on a standard 5-minute or 15-minute candlestick chart. Check that the session windows suit the instrument's available trading hours.
+[*]Use the Asia high, low and midpoint to compare subsequent price movement with the measured range. The shorter Brinks windows help place that movement in its time-of-day context.
+[*]Choose fixed price or volatility-scaled zone distances in the Stop Hunt settings. Compare moves into or beyond those areas as observations, rather than automatic entries or exits.
+[*]Adjust the session visibility, colors, weekend display and metric time limit to suit your chart. The indicator works independently of other overlays.
+[/list]
+
+[b]Implementation and limitations[/b]
+
+The session range and projected zones share the same timestamp-based membership calculation, so their price references remain connected when the session times or chart resolution change. The volatility reference is based on completed daily candles. This allows the same projection logic to be used with different price increments and typical ranges across instruments.
+
+The indicator uses chart-candle highs and lows, rather than aggregating every lower-timeframe trade. For longer sessions, candles whose opening time equals the configured end are included in the range calculation, although the box's right edge remains at that end. This means a zone may become available after the drawn Asia endpoint, and a historical box can show its final range across its earlier timestamps. The full extent of that range was not known at its opening.
+
+Session boxes are intended for minute charts from 1 minute through 4 hours. The shorter Brinks boxes are hidden when the chart candle exceeds their duration. Session range labels are hidden above 15 minutes by default. Higher timeframes, missing bars, partial sessions, weekend data and daylight-saving transitions can change which prices are included. Drawing limits also restrict the amount of retained history.
+
+This is a descriptive chart overlay, not a strategy, signal service, or prediction of future range expansion. None of its projected areas is a guaranteed price target.
+
+[b]Acknowledgment[/b]
+
+The session-range framework is inspired by Steve Mauro's approach to intraday market structure. The timestamp-based plotting, instrument-aware distance calculations and configurable visual management are the implementation used in this indicator.

@@ -38,6 +38,14 @@ These screenshots show the actual 15-minute chart layouts on December 22, 2026, 
 | [pvrsa-vector-candles.pine](modules/pvrsa-vector-candles.pine) | Optional volume-based candle coloring |
 | [pvrsa-x-btmm-suit.pine](pvrsa-x-btmm-suit.pine) | Optional all-in-one overlay with EMAs, vector candles, sessions, time separators and price levels |
 
+The three primary non-EMA overlays are also available as public open-source TradingView scripts:
+
+- [Session Ranges and Stop Hunt Zones](https://www.tradingview.com/script/4GfQJLUv-Session-Ranges-and-Stop-Hunt-Zones/)
+- [Adaptive Range Projections and Key Levels](https://www.tradingview.com/script/mTkcgL2B-Adaptive-Range-Projections-and-Key-Levels/)
+- [Trading Day and Week Separators](https://www.tradingview.com/script/ZGIoGCQB-Trading-Day-and-Week-Separators/)
+
+See the [publication descriptions, categories, tags and individual chart previews](publishing/README.md).
+
 ### MetaTrader 4 (MQL4)
 
 The MT4 port uses five independent indicators with editable `.mq4` sources and compiled `.ex4` files.
@@ -87,7 +95,7 @@ The combined session/stop hunt module draws configurable upper and lower zones b
 - Daily Open (DO), Previous Day High/Low (PDH/PDL), Previous Week High/Low (PWH/PWL), and optional historical daily opens.
 - ADR (14 completed days), AWR (4 completed weeks) and AMR (6 completed months), with configurable lengths, optional 50% levels, range metrics and 3× range labels.
 - ADR uses the simple average of completed daily True Range, matching the MT4-compatible calculation. By default the projections move inward with today's extremes, freeze on the first range hit, and turn red. Optional Daily Open mode anchors both projections to the open.
-- AWR and AMR use average completed high-low ranges and support period-open or running-extreme anchors.
+- AWR and AMR use average completed high-low ranges and support period-open or running-extreme anchors. The Pine implementations accumulate the current period's extremes from available chart bars without using future highs or lows from an unfinished weekly or monthly candle.
 - Classic daily pivots (P, R1-R3, S1-S3) and BTMM M Levels (M0-M5).
 - Weekly psychological high/low derived from the Sunday-to-Monday Asia session, with optional historical levels.
 - Independent colors, labels, line styles and extension settings. ADR and psychological levels are enabled by default; AWR, AMR, pivots and M Levels are optional.

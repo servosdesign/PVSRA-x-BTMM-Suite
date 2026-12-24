@@ -1,0 +1,34 @@
+[b]Overview[/b]
+
+This overlay is a configurable time-reference tool for intraday charts. It separates consecutive daily periods visually, distinguishes weekly transitions from ordinary day changes, and optionally places compact weekday labels above the price action.
+
+The purpose is to make reviewing multiple trading days easier without adding oscillator values, price targets or trading signals. The divider lines identify changes in the symbol's trading periods, which can occur at a different clock time from midnight in the chart's displayed time zone.
+
+[b]How the dividers work[/b]
+
+The indicator obtains the opening timestamp of the symbol's daily candle and detects changes between consecutive daily periods. Weekly changes use the symbol's weekly timeframe. A divider is placed at the first chart bar of a detected new period. When a weekly transition coincides with a daily transition, the weekly divider takes priority, avoiding two divider lines at that location.
+
+Ordinary day lines are dotted and weekly lines are dashed by default. Both groups have independent visibility, color, style and width controls. By default, the drawings cover the most recent three weeks of loaded chart history and are visible up to a 4-hour intraday timeframe.
+
+[b]Optional day labels[/b]
+
+The weekday text is derived from the daily period's reference midpoint in New York time. When a regular-hours reference is available, the script uses the detected New York 09:30 opening and 16:00 closing window; otherwise it uses the midpoint of the symbol's daily candle. Label positions are calculated when the day label is created, so availability of the regular-hours reference at that point affects placement.
+
+The label height is based on the recent 300-bar high, with a spacing adjustment derived from volatility and the symbol's minimum price increment. Historical labels are positioned at a common height using the latest calculation. Labels are disabled by default and have an independent timeframe limit of 60 minutes.
+
+[b]How to use[/b]
+
+[list=1]
+[*]Add the overlay to an intraday candlestick chart and leave both divider groups enabled for an initial comparison.
+[*]Set the lookback to the number of recent weeks needed for review.
+[*]Use different line styles or colors for ordinary day changes and weekly transitions. Enable weekday labels when they improve readability.
+[*]Set the independent timeframe limits to reduce visual clutter when switching to larger chart intervals.
+[/list]
+
+[b]Implementation and limitations[/b]
+
+The practical distinction from a fixed midnight grid is that the time boundaries follow the symbol's own trading periods, while daily and weekly styling and label visibility can be controlled independently.
+
+The indicator depends on the available bars and session calendar of the selected feed. It cannot draw a new period transition before a corresponding chart bar is available. Holiday schedules, exchange closures, weekend sessions and coarse timeframes affect the displayed placements. The daily boundary is not a user-defined Asian opening time. Day labels are visual references rather than an exchange-calendar authority, and their vertical position is recalculated as the chart updates.
+
+The weekday labels and dividers describe time only. They make no claims about which day or session will be profitable.

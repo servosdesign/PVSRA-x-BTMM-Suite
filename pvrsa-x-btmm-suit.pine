@@ -174,8 +174,6 @@ int dayStartTime = na(requestedDayStartTime) ? time(DAILY_TIMEFRAME) : requested
 int dayEndTime = na(requestedDayEndTime) ? time_close(DAILY_TIMEFRAME) : requestedDayEndTime
 int separatorReferenceTime = last_bar_time
 int regularTradingHoursSessionStart = time(timeframe.period, REGULAR_TRADING_HOURS_SESSION, NEW_YORK_TIMEZONE)
-int securitySourceOffset = barstate.isrealtime ? 1 : 0
-int securityResultOffset = barstate.isrealtime ? 0 : 1
 int psychologicalSessionStartTime = na
 float ema5 = ta.ema(close, EMA_5_LENGTH)
 float ema13 = ta.ema(close, EMA_13_LENGTH)
@@ -228,25 +226,21 @@ string currencySymbol = syminfo.currency == 'USD' ? '$' :
      syminfo.currency == 'EUR' ? '€' :
      syminfo.currency == 'GBP' ? '£' : ''
 
-[dayCloseRaw, previousDayHighRaw, previousDayLowRaw] =
+[dayClose, previousDayHigh, previousDayLow] =
  request.security(
     syminfo.tickerid,
     DAILY_TIMEFRAME,
-    [close[securitySourceOffset], high[securitySourceOffset], low[securitySourceOffset]]
+    [close[1], high[1], low[1]],
+    lookahead = barmerge.lookahead_on
 )
 
-[previousWeekHighRaw, previousWeekLowRaw] =
+[previousWeekHigh, previousWeekLow] =
  request.security(
     syminfo.tickerid,
     'W',
-    [high[securitySourceOffset], low[securitySourceOffset]]
+    [high[1], low[1]],
+    lookahead = barmerge.lookahead_on
 )
-
-float dayClose = dayCloseRaw[securityResultOffset]
-float previousDayHigh = previousDayHighRaw[securityResultOffset]
-float previousDayLow = previousDayLowRaw[securityResultOffset]
-float previousWeekHigh = previousWeekHighRaw[securityResultOffset]
-float previousWeekLow = previousWeekLowRaw[securityResultOffset]
 
 float pivotPoint = (previousDayHigh + previousDayLow + dayClose) / 3
 float pivotResistanceLevel1 = 2 * pivotPoint - previousDayLow
@@ -354,30 +348,34 @@ f_upsertOptionalLabel(label existingLabel, bool enabled, int x, float y, string 
         result := f_deleteLabel(result)
     result
 
-f_calcRangeLevels(simple int length, simple int barsBack, bool fromOpen) =>
-    float rangeValue = ta.sma(high - low, length)[barsBack]
-    float highLevel = fromOpen ? open + rangeValue : low + rangeValue
-    float lowLevel = fromOpen ? open - rangeValue : high - rangeValue
-
-    [rangeValue, highLevel, lowLevel]
-
 f_requestRangeLevels(bool enabled, simple string resolution, simple int length, bool fromOpen) =>
+    var float periodHigh = na
+    var float periodLow = na
+    bool newPeriod = timeframe.change(resolution)
+    if newPeriod or na(periodHigh) or na(periodLow)
+        periodHigh := high
+        periodLow := low
+    else
+        periodHigh := math.max(periodHigh, high)
+        periodLow := math.min(periodLow, low)
+
     float rangeValue = na
     float highLevel = na
     float lowLevel = na
 
     if enabled
-        [requestedRangeValue, requestedHighLevel, requestedLowLevel] =
+        // The period open is fixed at its start; only completed ranges are averaged.
+        [requestedRangeValue, periodOpen] =
          request.security(
             syminfo.tickerid,
             resolution,
-            f_calcRangeLevels(length, 1, fromOpen),
+            [ta.sma(high - low, length)[1], open],
             lookahead = barmerge.lookahead_on
         )
 
         rangeValue := requestedRangeValue
-        highLevel := requestedHighLevel
-        lowLevel := requestedLowLevel
+        highLevel := (fromOpen ? periodOpen : periodLow) + rangeValue
+        lowLevel := (fromOpen ? periodOpen : periodHigh) - rangeValue
 
     [rangeValue, highLevel, lowLevel]
 
